@@ -20,30 +20,24 @@ export const registerUser = async (req, res) => {
         if (existingUser) {
             return res.status(400).json({ message: "User already exists with this email" });
         }
-        const { department, designation, phone, gender = 'male', monthlySalary } = req.body;
-        const empIdNum = Math.floor(1000 + Math.random() * 9000);
-        const employeeId = `EMP-${empIdNum}`;
-
-        // Set ML/PL leave balances based on gender
-        const leaveBalances = {
-            CL: 12, SL: 10, EL: 15,
-            ML: gender === 'female' ? 90 : 0,   // Maternity: only for female
-            PL: gender === 'male' ? 15 : 0,     // Paternity: only for male
-            CO: 0,
-            LWP: 0,
-            BL: 3,
-            SBL: 5
-        };
+        const { department, designation, phone, gender = 'male', monthlySalary, rollNumber, batch, semester, section, staffId, parentEmail, parentPhone } = req.body;
+        
+        let finalRole = role || 'student';
 
         const newUser = await User.create({
             name, email, password,
-            role: role || 'employee',
+            role: finalRole,
             gender,
             department: department || 'General',
-            designation: designation || 'Employee',
+            designation: designation || (finalRole === 'student' ? 'Student' : 'Assistant Professor'),
             phone: phone || '',
-            employeeId,
-            leaveBalances,
+            staffId: staffId || '',
+            rollNumber: rollNumber || '',
+            batch: batch || '',
+            semester: semester || 1,
+            section: section || '',
+            parentEmail: parentEmail || '',
+            parentPhone: parentPhone || '',
             monthlySalary: monthlySalary || 30000
         });
         generateToken(newUser._id, res);
@@ -55,12 +49,14 @@ export const registerUser = async (req, res) => {
                 email: newUser.email,
                 role: newUser.role,
                 gender: newUser.gender,
-                employeeId: newUser.employeeId,
                 department: newUser.department,
                 designation: newUser.designation,
-                leaveBalance: newUser.leaveBalance,
+                staffId: newUser.staffId,
+                rollNumber: newUser.rollNumber,
+                batch: newUser.batch,
+                semester: newUser.semester,
+                section: newUser.section,
                 leaveBalances: newUser.leaveBalances,
-                monthlySalary: newUser.monthlySalary,
                 profilePicture: newUser.profilePicture
             }
         });
@@ -95,12 +91,14 @@ export const loginUser = async (req, res) => {
                 email: user.email,
                 role: user.role,
                 gender: user.gender,
-                employeeId: user.employeeId,
                 department: user.department,
                 designation: user.designation,
-                leaveBalance: user.leaveBalance,
+                staffId: user.staffId,
+                rollNumber: user.rollNumber,
+                batch: user.batch,
+                semester: user.semester,
+                section: user.section,
                 leaveBalances: user.leaveBalances,
-                monthlySalary: user.monthlySalary,
                 profilePicture: user.profilePicture
             }
         });
@@ -137,12 +135,14 @@ export const getProfile = async (req, res) => {
                 email: user.email,
                 role: user.role,
                 gender: user.gender,
-                employeeId: user.employeeId,
                 department: user.department,
                 designation: user.designation,
-                leaveBalance: user.leaveBalance,
+                staffId: user.staffId,
+                rollNumber: user.rollNumber,
+                batch: user.batch,
+                semester: user.semester,
+                section: user.section,
                 leaveBalances: user.leaveBalances,
-                monthlySalary: user.monthlySalary,
                 profilePicture: user.profilePicture
             }
         });

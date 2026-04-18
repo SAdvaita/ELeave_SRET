@@ -26,52 +26,82 @@ const userSchema = new mongoose.Schema({
     },
     role: {
         type: String,
-        enum: ['employee', 'manager', 'hr'],
-        default: 'employee'
+        enum: ['student', 'mentor', 'hod', 'vice_dean', 'dean', 'admin'],
+        default: 'student'
     },
-    employeeId: {
+    
+    // --- Faculty / Staff Specific Fields ---
+    staffId: {
         type: String,
-        trim: true
-    },
-    department: {
-        type: String,
-        default: 'General',
         trim: true
     },
     designation: {
         type: String,
-        default: 'Employee',
+        default: 'Assistant Professor',
         trim: true
     },
     joiningDate: {
         type: Date,
         default: Date.now
     },
-    phone: {
-        type: String,
-        default: ''
-    },
-    // Monthly salary for calculation purposes
     monthlySalary: {
         type: Number,
         default: 30000
     },
-    // Per-type leave balance
-    leaveBalances: {
-        CL: { type: Number, default: 12 },   // Casual Leave
-        SL: { type: Number, default: 10 },   // Sick Leave
-        EL: { type: Number, default: 15 },   // Earned Leave
-        ML: { type: Number, default: 0 },    // Maternity Leave (set based on gender)
-        PL: { type: Number, default: 0 },    // Paternity Leave (set based on gender)
-        CO: { type: Number, default: 0 },    // Comp-Off (earned by working on holidays)
-        LWP: { type: Number, default: 0 },   // Leave Without Pay (unlimited - tracked only)
-        BL: { type: Number, default: 3 },    // Bereavement Leave
-        SBL: { type: Number, default: 5 }    // Study/Exam Leave
+
+    // --- Student Specific Fields ---
+    rollNumber: {
+        type: String,
+        trim: true
     },
-    // Legacy single balance field (kept for backward compatibility)
-    leaveBalance: {
-        type: Number,
-        default: 20
+    batch: {
+        type: String, // e.g., '2022-2026'
+        trim: true
+    },
+    semester: {
+        type: Number, // 1 to 8
+        min: 1,
+        max: 8
+    },
+    section: {
+        type: String,
+        trim: true
+    },
+    mentorId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User'
+    },
+    parentEmail: {
+        type: String,
+        lowercase: true,
+        trim: true
+    },
+    parentPhone: {
+        type: String,
+        trim: true
+    },
+
+    // --- Shared Fields ---
+    department: {
+        type: String,
+        enum: ['CSE-AIML', 'CSE-AIDA', 'CSE-Medical engineering', 'CSE-cybersecurity', 'ECE', 'General'],
+        default: 'General',
+        trim: true
+    },
+    phone: {
+        type: String,
+        default: ''
+    },
+    // Academic Leave Balances
+    leaveBalances: {
+        CL: { type: Number, default: 2 },    // Casual Leave (Max 2 consecutive)
+        ML: { type: Number, default: 0 },    // Medical Leave 
+        EL: { type: Number, default: 0 },    // Exam/Study Leave
+        OD: { type: Number, default: 0 },    // On Duty
+        IL: { type: Number, default: 0 },    // Internship Leave
+        PL: { type: Number, default: 5 },    // Personal Leave (Max 5/sem)
+        BL: { type: Number, default: 3 },    // Bereavement
+        LWP: { type: Number, default: 0 }    // Leave Without Pay (Faculty tracking)
     },
     profilePicture: {
         type: String,

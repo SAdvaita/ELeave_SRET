@@ -23,20 +23,4 @@ export const authMiddleware = async (req, res, next) => {
     }
 };
 
-// Ensure user is an employee
-export const employeeMiddleware = (req, res, next) => {
-    if (req.user && req.user.role === 'employee') {
-        next();
-    } else {
-        return res.status(403).json({ message: "Forbidden: Employees only" });
-    }
-};
-
-// Ensure user is a manager
-export const managerMiddleware = (req, res, next) => {
-    if (req.user && req.user.role === 'manager') {
-        next();
-    } else {
-        return res.status(403).json({ message: "Forbidden: Managers only" });
-    }
-};
+// roleMiddleware from roleMiddleware.js should be used for role guarding instead.

@@ -16,6 +16,7 @@ import reportRouter from './Routes/reportRoutes.js';
 import salaryRouter from './Routes/salaryRoutes.js';
 import wfhRouter from './Routes/wfhRoutes.js';
 import meetingRouter from './Routes/meetingRoutes.js';
+import userRouter from './Routes/userRoutes.js';
 
 // Load environment variables
 dotenv.config();
@@ -29,11 +30,16 @@ const PORT = process.env.PORT || 8080;
 // Middleware
 app.use(express.json());
 app.use(cookieParser());
+
+const allowedOrigins = [
+  "https://e-leave-fsd.vercel.app",
+  process.env.FRONTEND_URL,
+  "http://localhost:5173",
+  "http://localhost:5174",
+].filter(Boolean);
+
 app.use(cors({
-  origin: [
-    "https://e-leave-fsd.vercel.app",
-    "http://localhost:5173"
-  ],
+  origin: allowedOrigins,
   credentials: true
 }));
 // Serve uploaded files statically
@@ -59,6 +65,7 @@ app.use("/api/reports", reportRouter);
 app.use("/api/salary", salaryRouter);
 app.use("/api/wfh", wfhRouter);
 app.use("/api/meetings", meetingRouter);
+app.use("/api/users", userRouter);
 
 // Error handling middleware
 app.use((err, req, res, next) => {

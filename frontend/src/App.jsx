@@ -5,7 +5,7 @@ import Register from './pages/Register';
 import EmployeeDashboard from './pages/EmployeeDashboard';
 import ManagerDashboard from './pages/ManagerDashboard';
 
-const ProtectedRoute = ({ children, requiredRole }) => {
+const ProtectedRoute = ({ children, allowedRoles }) => {
     const { user, loading } = useAuth();
 
     if (loading) {
@@ -20,8 +20,16 @@ const ProtectedRoute = ({ children, requiredRole }) => {
         return <Navigate to="/login" />;
     }
 
-    if (requiredRole && user.role !== requiredRole) {
-        return <Navigate to={user.role === 'employee' ? '/employee-dashboard' : '/manager-dashboard'} />;
+    if (allowedRoles && !allowedRoles.includes(user.role)) {
+        // Fallback routing based on role
+        const fallbackRoutes = {
+            student: '/student-dashboard',
+            mentor: '/mentor-dashboard',
+            hod: '/hod-dashboard',
+            dean: '/dean-dashboard',
+            admin: '/admin-dashboard'
+        };
+        return <Navigate to={fallbackRoutes[user.role] || '/login'} />;
     }
 
     return children;
@@ -34,22 +42,14 @@ const App = () => {
                 <Routes>
                     <Route path="/login" element={<Login />} />
                     <Route path="/register" element={<Register />} />
-                    <Route
-                        path="/employee-dashboard"
-                        element={
-                            <ProtectedRoute requiredRole="employee">
-                                <EmployeeDashboard />
-                            </ProtectedRoute>
-                        }
-                    />
-                    <Route
-                        path="/manager-dashboard"
-                        element={
-                            <ProtectedRoute requiredRole="manager">
-                                <ManagerDashboard />
-                            </ProtectedRoute>
-                        }
-                    />
+                    
+                    {/* Role-based Routing Scaffolding */}
+                    <Route path="/student-dashboard" element={<ProtectedRoute allowedRoles={['student']}><EmployeeDashboard /></ProtectedRoute>} />
+                    <Route path="/mentor-dashboard" element={<ProtectedRoute allowedRoles={['mentor']}><ManagerDashboard /></ProtectedRoute>} />
+                    <Route path="/hod-dashboard" element={<ProtectedRoute allowedRoles={['hod']}><ManagerDashboard /></ProtectedRoute>} />
+                    <Route path="/dean-dashboard" element={<ProtectedRoute allowedRoles={['dean', 'vice_dean']}><ManagerDashboard /></ProtectedRoute>} />
+                    <Route path="/admin-dashboard" element={<ProtectedRoute allowedRoles={['admin']}><ManagerDashboard /></ProtectedRoute>} />
+
                     <Route path="/" element={<Navigate to="/login" />} />
                 </Routes>
             </AuthProvider>
